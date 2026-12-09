@@ -1,0 +1,112 @@
+import { useEffect, useState } from 'react';
+import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } from './data';
+import { AppCtx } from './ui';
+import Chats from './pages/Chats';
+import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
+import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
+
+const readHash = () => (location.hash.replace('#/', '') || 'home') as SectionId;
+
+function Login({ onLogin }: { onLogin: (u: User) => void }) {
+  const [sel, setSel] = useState(USERS[0].id);
+  const [pass, setPass] = useState('demo');
+  const u = USERS.find((x) => x.id === sel)!;
+  return (
+    <div className="login">
+      <div className="loginbox">
+        <div className="card loginhero">
+          <div className="logo" style={{ width: 48, height: 48, fontSize: 22 }}>М</div>
+          <h1>Платформа <span className="gold">маркетинга</span> мебельного производства</h1>
+          <p className="muted">SEO, контекстная реклама, SMM, аналитика и команда ИИ-агентов в одном кабинете. У каждой роли свои разделы и права.</p>
+          <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Пароль для всех учёток: <b>demo</b></div>
+        </div>
+        <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); if (pass === 'demo') onLogin(u); }}>
+          <h2 style={{ marginBottom: 14 }}>Вход</h2>
+          {USERS.map((x) => (
+            <button type="button" key={x.id} className={'rolecard' + (x.id === sel ? ' sel' : '')} onClick={() => setSel(x.id)}>
+              <span className="avatar">{x.initials}</span>
+              <span style={{ flex: 1 }}><b>{x.name}</b><br /><span className="faint" style={{ fontSize: 12.5 }}>{x.title}</span></span>
+              <span className="badge gold">{ROLE_LABEL[x.role]}</span>
+            </button>
+          ))}
+          <label className="muted" style={{ display: 'block', margin: '12px 0 6px' }}>Пароль</label>
+          <input className="input" type="password" value={pass} onChange={(e) => setPass(e.target.value)} />
+          {pass !== 'demo' && <div className="down" style={{ fontSize: 12.5, marginTop: 6 }}>В демо пароль: demo</div>}
+          <button className="btn primary" style={{ width: '100%', marginTop: 14, padding: 12 }} type="submit">Войти как {u.name}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState<User | null>(() => {
+    const id = localStorage.getItem('mebel-user');
+    return USERS.find((u) => u.id === id) ?? null;
+  });
+  const [section, setSection] = useState<SectionId>(readHash);
+  const [toastText, setToastText] = useState<string | null>(null);
+  const [approvals, setApprovals] = useState(APPROVALS);
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    const f = () => setSection(readHash());
+    window.addEventListener('hashchange', f);
+    return () => window.removeEventListener('hashchange', f);
+  }, []);
+  useEffect(() => {
+    if (!toastText) return;
+    const t = setTimeout(() => setToastText(null), 2600);
+    return () => clearTimeout(t);
+  }, [toastText]);
+
+  if (!user) return <Login onLogin={(u) => { localStorage.setItem('mebel-user', u.id); setUser(u); location.hash = '#/home'; }} />;
+
+  const visible = SECTIONS.filter((s) => s.roles.includes(user.role));
+  const current = visible.find((s) => s.id === section) ? section : 'home';
+  const go = (id: string) => { location.hash = '#/' + id; setMenu(false); };
+  const groups = [...new Set(visible.map((s) => s.group))];
+  const pending = approvals.filter((a) => a.status === 'ждёт').length;
+
+  const page = {
+    home: <Home approvals={approvals} setApprovals={setApprovals} />,
+    chats: <Chats key={user.id} />,
+    efir: <Efir />, tasks: <Tasks />, agents: <Agents />, seo: <Seo />, smm: <Smm />, editor: <Editor />,
+    ppc: <Ppc />, analytics: <Analytics />, processes: <Processes />, stack: <Stack />, access: <Access />,
+  }[current];
+
+  return (
+    <AppCtx.Provider value={{ user, role: user.role, toast: setToastText, go }}>
+      <div className="app">
+        <nav className={'side' + (menu ? ' open' : '')}>
+          <div className="brand">
+            <div className="logo">М</div>
+            <div><b>Мебель · Маркетинг</b><small>демо платформы</small></div>
+            <button className="btn ghost sm mobilemenu" style={{ marginLeft: 'auto' }} onClick={() => setMenu(false)}>✕</button>
+          </div>
+          {groups.map((g) => (
+            <div key={g}>
+              <div className="navgroup">{g}</div>
+              {visible.filter((s) => s.group === g).map((s) => (
+                <button key={s.id} className={'navbtn' + (s.id === current ? ' active' : '')} onClick={() => go(s.id)}>
+                  <span className="ic">{s.icon}</span>{s.label}
+                  {s.id === 'home' && pending > 0 && <span className="cnt">{pending}</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+          <div className="me">
+            <div className="avatar">{user.initials}</div>
+            <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{user.name}</b><div className="faint" style={{ fontSize: 11.5 }}>{ROLE_LABEL[user.role]}</div></div>
+            <button className="btn sm" title="Выйти" onClick={() => { localStorage.removeItem('mebel-user'); setUser(null); }}>Выйти</button>
+          </div>
+        </nav>
+        <main className="main">
+          <div className="mobilemenu" style={{ padding: '10px 16px 0' }}><button className="btn sm" onClick={() => setMenu(true)}>☰ Меню</button></div>
+          {page}
+        </main>
+      </div>
+      {toastText && <div className="toast">{toastText}</div>}
+    </AppCtx.Provider>
+  );
+}
