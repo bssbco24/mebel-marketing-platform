@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } from './data';
 import { AppCtx, Logo, store } from './ui';
 import Chats from './pages/Chats';
+import { CompanyPage } from './pages/Company';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
 
@@ -27,8 +28,8 @@ function Login({ onLogin, theme, setTheme }: { onLogin: (u: User) => void; theme
       <div className="loginbox">
         <div className="card loginhero">
           <Logo size={52} />
-          <h1>Вардек · платформа <span className="gold">маркетинга</span></h1>
-          <p className="muted">SEO, контекстная реклама, SMM, аналитика и команда ИИ-агентов в одном кабинете. У каждой роли свои разделы и права.</p>
+          <h1>Вардек · платформа <span className="gold">цифрового производства</span></h1>
+          <p className="muted">Маркетинг, продажи, производство, логистика и финансы с командой ИИ-агентов в одном кабинете. У каждой роли свои разделы и права.</p>
           <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Пароль для всех учёток: <b>demo</b></div>
         </div>
         <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); if (pass === 'demo') onLogin(u); }}>
@@ -91,6 +92,10 @@ export default function App() {
     chats: <Chats key={user.id} />,
     efir: <Efir />, tasks: <Tasks />, agents: <Agents />, seo: <Seo />, smm: <Smm />, editor: <Editor />,
     ppc: <Ppc />, analytics: <Analytics />, processes: <Processes />, stack: <Stack />, access: <Access />,
+    overview: <CompanyPage key="overview" id="overview" />, sales: <CompanyPage key="sales" id="sales" />,
+    production: <CompanyPage key="production" id="production" />, logistics: <CompanyPage key="logistics" id="logistics" />,
+    finance: <CompanyPage key="finance" id="finance" />, supply: <CompanyPage key="supply" id="supply" />,
+    hr: <CompanyPage key="hr" id="hr" />, service: <CompanyPage key="service" id="service" />,
   }[current];
 
   return (
@@ -99,7 +104,7 @@ export default function App() {
         <nav className={'side' + (menu ? ' open' : '')}>
           <div className="brand">
             <Logo />
-            <div><b>Вардек · Маркетинг</b><small>демо платформы</small></div>
+            <div><b>Вардек · Платформа</b><small>демо платформы</small></div>
             <button className="btn ghost sm mobilemenu" style={{ marginLeft: 'auto' }} onClick={() => setMenu(false)}>✕</button>
           </div>
           <div className="status-strip"><i /> Цех онлайн · 7 агентов</div>

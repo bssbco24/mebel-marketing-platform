@@ -20,7 +20,8 @@ export const USERS: User[] = [
 
 export type SectionId =
   | 'home' | 'chats' | 'efir' | 'tasks' | 'agents' | 'seo' | 'smm' | 'editor'
-  | 'ppc' | 'analytics' | 'processes' | 'stack' | 'access';
+  | 'ppc' | 'analytics' | 'processes' | 'stack' | 'access'
+  | 'overview' | 'sales' | 'production' | 'logistics' | 'finance' | 'supply' | 'hr' | 'service';
 
 export type Section = { id: SectionId; label: string; icon: string; group: string; roles: Role[] };
 
@@ -30,11 +31,19 @@ export const SECTIONS: Section[] = [
   { id: 'efir', label: 'Эфир агентов', icon: '◎', group: 'Работа', roles: ['owner', 'director', 'marketer'] },
   { id: 'tasks', label: 'Задачи', icon: '☰', group: 'Работа', roles: ['owner', 'director', 'marketer'] },
   { id: 'agents', label: 'Агенты', icon: '⬡', group: 'Работа', roles: ['owner', 'director', 'marketer'] },
-  { id: 'seo', label: 'SEO-продвижение', icon: '⌕', group: 'Направления', roles: ['owner', 'director', 'marketer'] },
-  { id: 'smm', label: 'SMM', icon: '♥', group: 'Направления', roles: ['owner', 'director', 'marketer'] },
-  { id: 'editor', label: 'Монтажная', icon: '▶', group: 'Направления', roles: ['owner', 'director', 'marketer'] },
-  { id: 'ppc', label: 'Контекстная реклама', icon: '◈', group: 'Направления', roles: ['owner', 'director', 'marketer'] },
-  { id: 'analytics', label: 'Аналитика и воронки', icon: '▤', group: 'Направления', roles: ['owner', 'director', 'marketer'] },
+  { id: 'overview', label: 'Сводка компании', icon: '◆', group: 'Компания', roles: ['owner'] },
+  { id: 'sales', label: 'Продажи', icon: '₽', group: 'Компания', roles: ['owner', 'director'] },
+  { id: 'production', label: 'Производство', icon: '⚙', group: 'Компания', roles: ['owner', 'director'] },
+  { id: 'logistics', label: 'Логистика', icon: '⇶', group: 'Компания', roles: ['owner', 'director'] },
+  { id: 'supply', label: 'Закупки и склад', icon: '▣', group: 'Компания', roles: ['owner', 'director'] },
+  { id: 'finance', label: 'Финансы', icon: '∑', group: 'Компания', roles: ['owner'] },
+  { id: 'hr', label: 'Персонал', icon: '☺', group: 'Компания', roles: ['owner'] },
+  { id: 'service', label: 'Сервис и качество', icon: '✓', group: 'Компания', roles: ['owner', 'director'] },
+  { id: 'seo', label: 'SEO-продвижение', icon: '⌕', group: 'Маркетинг', roles: ['owner', 'director', 'marketer'] },
+  { id: 'smm', label: 'SMM', icon: '♥', group: 'Маркетинг', roles: ['owner', 'director', 'marketer'] },
+  { id: 'editor', label: 'Монтажная', icon: '▶', group: 'Маркетинг', roles: ['owner', 'director', 'marketer'] },
+  { id: 'ppc', label: 'Контекстная реклама', icon: '◈', group: 'Маркетинг', roles: ['owner', 'director', 'marketer'] },
+  { id: 'analytics', label: 'Аналитика и воронки', icon: '▤', group: 'Маркетинг', roles: ['owner', 'director', 'marketer'] },
   { id: 'processes', label: 'Бизнес-процессы', icon: '⇄', group: 'Управление', roles: ['owner', 'director'] },
   { id: 'stack', label: 'Стек и сервисы', icon: '▦', group: 'Управление', roles: ['owner', 'director', 'marketer'] },
   { id: 'access', label: 'Доступы и роли', icon: '⚿', group: 'Управление', roles: ['owner'] },

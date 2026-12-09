@@ -289,7 +289,7 @@ export function Ppc() {
         <Kpi label="Расход, декабрь" value={rub(spent)} hint={`из ${rub(camps.reduce((s, c) => s + c.budget, 0))}`} />
         <Kpi label="Клики" value={fmt(camps.reduce((s, c) => s + c.clicks, 0))} delta={6} />
         <Kpi label="Заявки" value={String(leads)} delta={11} />
-        <Kpi label="Цена заявки" value={rub(Math.round(spent / leads))} delta={-4} hint="дешевле, чем в ноябре" />
+        <Kpi label="Цена заявки" value={rub(Math.round(spent / leads))} hint="▼ на 4% дешевле, чем в ноябре" />
       </div>
       <div className="card">
         <h2>Кампании</h2>
