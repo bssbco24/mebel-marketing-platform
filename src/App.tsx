@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } from './data';
-import { AppCtx } from './ui';
+import { AppCtx, store } from './ui';
 import Chats from './pages/Chats';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
 
-const readHash = () => (location.hash.replace('#/', '') || 'home') as SectionId;
+const readHash = () => (location.hash.replace(/^#\/?/, '') || 'home') as SectionId;
 
 function Login({ onLogin }: { onLogin: (u: User) => void }) {
   const [sel, setSel] = useState(USERS[0].id);
@@ -41,7 +41,7 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
 
 export default function App() {
   const [user, setUser] = useState<User | null>(() => {
-    const id = localStorage.getItem('mebel-user');
+    const id = store.get('mebel-user');
     return USERS.find((u) => u.id === id) ?? null;
   });
   const [section, setSection] = useState<SectionId>(readHash);
@@ -60,11 +60,11 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastText]);
 
-  if (!user) return <Login onLogin={(u) => { localStorage.setItem('mebel-user', u.id); setUser(u); location.hash = '#/home'; }} />;
+  if (!user) return <Login onLogin={(u) => { store.set('mebel-user', u.id); setUser(u); location.hash = 'home'; }} />;
 
   const visible = SECTIONS.filter((s) => s.roles.includes(user.role));
   const current = visible.find((s) => s.id === section) ? section : 'home';
-  const go = (id: string) => { location.hash = '#/' + id; setMenu(false); };
+  const go = (id: string) => { location.hash = id; setMenu(false); };
   const groups = [...new Set(visible.map((s) => s.group))];
   const pending = approvals.filter((a) => a.status === 'ждёт').length;
 
@@ -98,7 +98,7 @@ export default function App() {
           <div className="me">
             <div className="avatar">{user.initials}</div>
             <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{user.name}</b><div className="faint" style={{ fontSize: 11.5 }}>{ROLE_LABEL[user.role]}</div></div>
-            <button className="btn sm" title="Выйти" onClick={() => { localStorage.removeItem('mebel-user'); setUser(null); }}>Выйти</button>
+            <button className="btn sm" title="Выйти" onClick={() => { store.del('mebel-user'); setUser(null); }}>Выйти</button>
           </div>
         </nav>
         <main className="main">

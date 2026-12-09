@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AGENTS, SITES } from '../data';
-import { Modal, useApp } from '../ui';
+import { Modal, store, useApp } from '../ui';
 
 type Artifact = { id: string; title: string; kind: string; body: string };
 type Msg = { id: string; from: 'user' | 'ai'; text: string; artifact?: Artifact };
@@ -80,7 +80,7 @@ export default function Chats() {
   const { user, toast } = useApp();
   const key = 'mebel-chats-' + user.id;
   const [st, setSt] = useState<State>(() => {
-    try { const s = localStorage.getItem(key); if (s) return JSON.parse(s) as State; } catch { /* пусто */ }
+    try { const s = store.get(key); if (s) return JSON.parse(s) as State; } catch { /* пусто */ }
     return seed(user.name.split(' ')[0]);
   });
   const [input, setInput] = useState('');
@@ -93,7 +93,7 @@ export default function Chats() {
   const [taskText, setTaskText] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { localStorage.setItem(key, JSON.stringify(st)); }, [st, key]);
+  useEffect(() => { store.set(key, JSON.stringify(st)); }, [st, key]);
   const chat = st.chats.find((c) => c.id === st.active) ?? st.chats[0];
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [chat.msgs.length, typing]);
 
@@ -169,7 +169,7 @@ export default function Chats() {
             {c.parentId ? '↳' : agentOf(c.agentId).emoji} <span className="t">{c.title}</span>
           </button>
         ))}
-        <button className="btn sm ghost faint" style={{ marginTop: 12 }} onClick={() => { localStorage.removeItem(key); setSt(seed(user.name.split(' ')[0])); toast('Чаты сброшены к демо-данным'); }}>Сбросить демо-чаты</button>
+        <button className="btn sm ghost faint" style={{ marginTop: 12 }} onClick={() => { store.del(key); setSt(seed(user.name.split(' ')[0])); toast('Чаты сброшены к демо-данным'); }}>Сбросить демо-чаты</button>
       </aside>
 
       <section className="chatcenter">

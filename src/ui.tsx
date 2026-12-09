@@ -124,3 +124,10 @@ export const statusBadge = (s: string) => {
   };
   return <span className={'badge ' + (map[s] ?? '')}>{s}</span>;
 };
+
+/** localStorage может быть недоступен (встроенные окна), поэтому все вызовы в try. */
+export const store = {
+  get(k: string) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* нет хранилища */ } },
+  del(k: string) { try { localStorage.removeItem(k); } catch { /* нет хранилища */ } },
+};
