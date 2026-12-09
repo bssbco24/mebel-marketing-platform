@@ -60,8 +60,8 @@ export function Home({ approvals, setApprovals }: { approvals: Approval[]; setAp
         <div className="card span2">
           <h2>Трафик и заявки, 1–9 декабря <button className="btn sm" onClick={() => go('analytics')}>Вся аналитика →</button></h2>
           <div className="grid g2">
-            <LineChart labels={DAYS} series={[{ name: 'Визиты сайта', data: TRAFFIC_BY_DAY, color: '#e2b673' }]} />
-            <LineChart labels={DAYS} series={[{ name: 'Заявки', data: LEADS_BY_DAY, color: '#7cb1ff' }]} />
+            <LineChart labels={DAYS} series={[{ name: 'Визиты сайта', data: TRAFFIC_BY_DAY, color: '#fd3358' }]} />
+            <LineChart labels={DAYS} series={[{ name: 'Заявки', data: LEADS_BY_DAY, color: '#2f3a4f' }]} />
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } from './data';
-import { AppCtx, store } from './ui';
+import { AppCtx, Logo, store } from './ui';
 import Chats from './pages/Chats';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
@@ -15,8 +15,8 @@ function Login({ onLogin }: { onLogin: (u: User) => void }) {
     <div className="login">
       <div className="loginbox">
         <div className="card loginhero">
-          <div className="logo" style={{ width: 48, height: 48, fontSize: 22 }}>М</div>
-          <h1>Платформа <span className="gold">маркетинга</span> мебельного производства</h1>
+          <Logo size={52} />
+          <h1>Вардек · платформа <span className="gold">маркетинга</span></h1>
           <p className="muted">SEO, контекстная реклама, SMM, аналитика и команда ИИ-агентов в одном кабинете. У каждой роли свои разделы и права.</p>
           <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Пароль для всех учёток: <b>demo</b></div>
         </div>
@@ -80,8 +80,8 @@ export default function App() {
       <div className="app">
         <nav className={'side' + (menu ? ' open' : '')}>
           <div className="brand">
-            <div className="logo">М</div>
-            <div><b>Мебель · Маркетинг</b><small>демо платформы</small></div>
+            <Logo />
+            <div><b>Вардек · Маркетинг</b><small>демо платформы</small></div>
             <button className="btn ghost sm mobilemenu" style={{ marginLeft: 'auto' }} onClick={() => setMenu(false)}>✕</button>
           </div>
           {groups.map((g) => (
