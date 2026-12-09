@@ -1,0 +1,16 @@
+# Временный демо-стенд на Render (бесплатный Static Site). Данные вымышленные.
+services:
+  - type: web
+    name: mebel-marketing-demo
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    pullRequestPreviewsEnabled: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex
