@@ -27,7 +27,7 @@ export function Seo() {
             <Kpi label="Средняя позиция" value="11,1" delta={9} hint="улучшение" />
           </div>
           <div className="grid g2">
-            <div className="card"><h2>Органика по дням</h2><LineChart labels={DAYS} series={[{ name: 'Яндекс', data: TRAFFIC_BY_DAY.map((v) => Math.round(v * 0.42)), color: '#fd3358' }, { name: 'Google', data: TRAFFIC_BY_DAY.map((v) => Math.round(v * 0.18)), color: '#2f3a4f' }]} /></div>
+            <div className="card"><h2>Органика по дням</h2><LineChart labels={DAYS} series={[{ name: 'Яндекс', data: TRAFFIC_BY_DAY.map((v) => Math.round(v * 0.42)), color: 'var(--accent)' }, { name: 'Google', data: TRAFFIC_BY_DAY.map((v) => Math.round(v * 0.18)), color: 'var(--chart-2)' }]} /></div>
             <div className="card"><h2>Где выросли</h2>
               <div className="list">{KEYWORDS.filter((k) => k.prev > k.ya).slice(0, 5).map((k) => (
                 <div key={k.q} className="li" style={{ alignItems: 'center' }}><div style={{ flex: 1 }}>{k.q}</div><span className="faint">{k.prev} →</span><b>{k.ya}</b><span className="up">▲{k.prev - k.ya}</span></div>
@@ -364,7 +364,7 @@ export function Analytics() {
       </div>
       <div className="grid g2">
         <div className="card"><h2>Заявки по источникам</h2><HBars rows={SOURCES.map((s) => ({ label: s.name, value: s.leads }))} /></div>
-        <div className="card"><h2>Трафик и заявки по дням</h2><LineChart labels={DAYS} series={[{ name: 'Заявки ×30', data: LEADS_BY_DAY.map((v) => v * 30), color: '#2f3a4f' }, { name: 'Визиты', data: TRAFFIC_BY_DAY, color: '#fd3358' }]} /></div>
+        <div className="card"><h2>Трафик и заявки по дням</h2><LineChart labels={DAYS} series={[{ name: 'Заявки ×30', data: LEADS_BY_DAY.map((v) => v * 30), color: 'var(--chart-2)' }, { name: 'Визиты', data: TRAFFIC_BY_DAY, color: 'var(--accent)' }]} /></div>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ export const ROLE_LABEL: Record<Role, string> = {
 export type User = { id: string; name: string; role: Role; title: string; login: string; initials: string };
 
 export const USERS: User[] = [
-  { id: 'u1', name: 'Игорь', role: 'owner', title: 'Собственник', login: 'owner', initials: 'И' },
+  { id: 'u1', name: 'Дмитрий Тихонов', role: 'owner', title: 'Собственник', login: 'owner', initials: 'ДТ' },
   { id: 'u2', name: 'Елена Смирнова', role: 'director', title: 'Коммерческий директор', login: 'director', initials: 'ЕС' },
   { id: 'u3', name: 'Анна Ковалёва', role: 'marketer', title: 'Маркетолог · SEO', login: 'seo', initials: 'АК' },
   { id: 'u4', name: 'Мария Орлова', role: 'marketer', title: 'Маркетолог · SMM', login: 'smm', initials: 'МО' },

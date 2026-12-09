@@ -5,14 +5,25 @@ import Chats from './pages/Chats';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
 
+type Theme = 'light' | 'dark';
+function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) => void }) {
+  return (
+    <div className="themetoggle" role="group" aria-label="Тема">
+      <button className={theme === 'light' ? 'on' : ''} onClick={() => setTheme('light')}>☀ День</button>
+      <button className={theme === 'dark' ? 'on' : ''} onClick={() => setTheme('dark')}>☾ Ночь</button>
+    </div>
+  );
+}
+
 const readHash = () => (location.hash.replace(/^#\/?/, '') || 'home') as SectionId;
 
-function Login({ onLogin }: { onLogin: (u: User) => void }) {
+function Login({ onLogin, theme, setTheme }: { onLogin: (u: User) => void; theme: Theme; setTheme: (t: Theme) => void }) {
   const [sel, setSel] = useState(USERS[0].id);
   const [pass, setPass] = useState('demo');
   const u = USERS.find((x) => x.id === sel)!;
   return (
     <div className="login">
+      <div style={{ position: 'fixed', top: 14, right: 18, width: 190 }}><ThemeToggle theme={theme} setTheme={setTheme} /></div>
       <div className="loginbox">
         <div className="card loginhero">
           <Logo size={52} />
@@ -48,6 +59,13 @@ export default function App() {
   const [toastText, setToastText] = useState<string | null>(null);
   const [approvals, setApprovals] = useState(APPROVALS);
   const [menu, setMenu] = useState(false);
+  const [theme, setThemeState] = useState<Theme>(() => {
+    const t = store.get('mebel-theme');
+    if (t === 'light' || t === 'dark') return t;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+  const setTheme = (t: Theme) => { setThemeState(t); store.set('mebel-theme', t); };
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
 
   useEffect(() => {
     const f = () => setSection(readHash());
@@ -60,7 +78,7 @@ export default function App() {
     return () => clearTimeout(t);
   }, [toastText]);
 
-  if (!user) return <Login onLogin={(u) => { store.set('mebel-user', u.id); setUser(u); location.hash = 'home'; }} />;
+  if (!user) return <Login theme={theme} setTheme={setTheme} onLogin={(u) => { store.set('mebel-user', u.id); setUser(u); location.hash = 'home'; }} />;
 
   const visible = SECTIONS.filter((s) => s.roles.includes(user.role));
   const current = visible.find((s) => s.id === section) ? section : 'home';
@@ -84,6 +102,7 @@ export default function App() {
             <div><b>Вардек · Маркетинг</b><small>демо платформы</small></div>
             <button className="btn ghost sm mobilemenu" style={{ marginLeft: 'auto' }} onClick={() => setMenu(false)}>✕</button>
           </div>
+          <div className="status-strip"><i /> Цех онлайн · 7 агентов</div>
           {groups.map((g) => (
             <div key={g}>
               <div className="navgroup">{g}</div>
@@ -95,6 +114,7 @@ export default function App() {
               ))}
             </div>
           ))}
+          <ThemeToggle theme={theme} setTheme={setTheme} />
           <div className="me">
             <div className="avatar">{user.initials}</div>
             <div style={{ flex: 1, minWidth: 0 }}><b style={{ fontSize: 13 }}>{user.name}</b><div className="faint" style={{ fontSize: 11.5 }}>{ROLE_LABEL[user.role]}</div></div>

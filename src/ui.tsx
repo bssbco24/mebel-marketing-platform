@@ -76,18 +76,18 @@ export function LineChart({ series, labels, height = 180 }: { series: { name: st
     <div>
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ display: 'block' }}>
         {[0, 0.5, 1].map((f) => (
-          <line key={f} x1={pad} x2={w - pad} y1={y(max * f / 1.1)} y2={y(max * f / 1.1)} stroke="rgb(20 20 30 / 8%)" />
+          <line key={f} x1={pad} x2={w - pad} y1={y(max * f / 1.1)} y2={y(max * f / 1.1)} style={{ stroke: 'var(--border)' }} />
         ))}
         {series.map((s) => (
           <g key={s.name}>
-            <polyline fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" points={s.data.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
+            <polyline fill="none" style={{ stroke: s.color }} strokeWidth="2.5" strokeLinejoin="round" points={s.data.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
             {s.data.map((v, i) => (
-              <circle key={i} cx={x(i)} cy={y(v)} r="3" fill={s.color}><title>{`${s.name}: ${fmt(v)}`}</title></circle>
+              <circle key={i} cx={x(i)} cy={y(v)} r="3" style={{ fill: s.color }}><title>{`${s.name}: ${fmt(v)}`}</title></circle>
             ))}
           </g>
         ))}
         {labels.map((l, i) => (
-          <text key={i} x={x(i)} y={h - 6} fontSize="11" fill="#8d8a84" textAnchor="middle">{l}</text>
+          <text key={i} x={x(i)} y={h - 6} fontSize="11" fill="#838a99" fontFamily="JetBrains Mono, monospace" textAnchor="middle">{l}</text>
         ))}
       </svg>
       <div className="row" style={{ gap: 16, fontSize: 12 }}>

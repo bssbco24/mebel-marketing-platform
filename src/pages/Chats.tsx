@@ -78,7 +78,7 @@ type RightTab = 'Артефакты' | 'Сайты' | 'Ветки' | 'Задач
 
 export default function Chats() {
   const { user, toast } = useApp();
-  const key = 'mebel-chats-' + user.id;
+  const key = 'mebel-chats-v2-' + user.id;
   const [st, setSt] = useState<State>(() => {
     try { const s = store.get(key); if (s) return JSON.parse(s) as State; } catch { /* пусто */ }
     return seed(user.name.split(' ')[0]);
