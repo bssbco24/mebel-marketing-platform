@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { CAMPAIGNS, DAYS, KEYWORDS, LEADS_BY_DAY, POSTS, SEO_SOURCES, SITES, SMM_CHANNELS, SOURCES, TRAFFIC_BY_DAY, type Post } from '../data';
+import { BlockView } from './Company';
+import { PPC_EXTRA, SEO_EXTRA, SMM_PLATFORMS } from './Directions';
 import { HBars, Kpi, LineChart, Modal, PageHead, Tabs, fmt, rub, statusBadge, useApp } from '../ui';
 
 /* ---------- SEO ---------- */
 export function Seo() {
   const { toast } = useApp();
-  const [t, setT] = useState<'Обзор' | 'Запросы и позиции' | 'Площадки' | 'Сайты'>('Обзор');
+  const [t, setT] = useState<string>('Обзор');
   const [site, setSite] = useState('Все сайты');
   const [kw, setKw] = useState(KEYWORDS);
   const [newQ, setNewQ] = useState('');
@@ -15,9 +17,10 @@ export function Seo() {
         <select className="input" style={{ width: 'auto' }} value={site} onChange={(e) => setSite(e.target.value)}>
           <option>Все сайты</option>{SITES.map((s) => <option key={s.domain}>{s.domain}</option>)}
         </select>
-        <button className="btn primary" onClick={() => toast('SEO-агент начал проверку позиций, результат будет в эфире')}>⟳ Снять позиции</button>
+        <button className="btn primary" onClick={() => toast('SEO-автор начал проверку позиций, результат будет в эфире')}>⟳ Снять позиции</button>
       </PageHead>
-      <Tabs tabs={['Обзор', 'Запросы и позиции', 'Площадки', 'Сайты'] as const} value={t} onChange={setT} />
+      <Tabs tabs={['Обзор', 'Запросы и позиции', 'Вебмастер', 'Яндекс Бизнес', 'Перелинковка', 'Задания на сайт', 'Статьи', 'Площадки', 'Сайты']} value={t} onChange={setT} />
+      {SEO_EXTRA[t] && <><div className="note" style={{ marginBottom: 14 }}>На старте агенты не меняют сайт: агент пишет готовое задание, сотрудник вносит правку, агент проверяет, что она появилась.</div><div className="grid g2">{SEO_EXTRA[t].map((b, i) => <BlockView key={t + i} b={b} />)}</div></>}
       {t === 'Обзор' && (
         <>
           <div className="grid g4" style={{ marginBottom: 14 }}>
@@ -57,7 +60,7 @@ export function Seo() {
       )}
       {t === 'Площадки' && (
         <div className="grid g2">
-          <div className="card"><h2>Публикации о компании на площадках</h2>
+          <div className="card"><h2>Где упоминается компания</h2>
             <table><thead><tr><th>Площадка</th><th className="n">Материалов</th><th className="n">Просмотры</th><th className="n">Переходы</th></tr></thead>
               <tbody>{SEO_SOURCES.map((s) => <tr key={s.name}><td>{s.name}</td><td className="n">{s.posts}</td><td className="n">{fmt(s.views)}</td><td className="n">{fmt(s.clicks)}</td></tr>)}</tbody></table>
           </div>
@@ -75,7 +78,7 @@ export function Seo() {
                 <div><div className="faint" style={{ fontSize: 12 }}>Визиты</div><b>{fmt(s.visits)}</b></div>
                 <div><div className="faint" style={{ fontSize: 12 }}>Топ-10</div><b>{s.top10}</b></div>
               </div>
-              <button className="btn sm" style={{ marginTop: 12 }} onClick={() => toast(`Аудит ${s.domain} поставлен SEO-агенту`)}>Запустить аудит</button>
+              <button className="btn sm" style={{ marginTop: 12 }} onClick={() => toast(`Аудит ${s.domain} поставлен SEO-автору`)}>Запустить аудит</button>
             </div>
           ))}
         </div>
@@ -88,7 +91,7 @@ export function Seo() {
 const CH_COLOR: Record<string, string> = { Instagram: 'var(--violet-soft)', VK: 'var(--info-soft)', Telegram: 'rgb(34 158 217 / 13%)', 'Дзен': 'rgb(20 20 30 / 7%)', Pinterest: 'var(--accent-soft)' };
 export function Smm() {
   const { toast, role, go } = useApp();
-  const [t, setT] = useState<'Стратегия' | 'Контент-план' | 'Календарь' | 'Статистика'>('Календарь');
+  const [t, setT] = useState<string>('Календарь');
   const [posts, setPosts] = useState(POSTS);
   const [sel, setSel] = useState<Post | null>(null);
   const [addDay, setAddDay] = useState<number | null>(null);
@@ -97,11 +100,12 @@ export function Smm() {
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: 31 }, (_, i) => i + 1)];
   return (
     <div className="page" style={{ maxWidth: 'none' }}>
-      <PageHead title="SMM" sub="Instagram, VK, Telegram, Дзен, Pinterest">
+      <PageHead title="SMM" sub="VK, Telegram, Instagram, Яндекс Ритм, MAX, Одноклассники, Rutube, YouTube, Дзен · согласование пакетом на неделю">
         <button className="btn" onClick={() => go('editor')}>▶ Монтажная</button>
         <button className="btn primary" onClick={() => setAddDay(10)}>＋ Публикация</button>
       </PageHead>
-      <Tabs tabs={['Стратегия', 'Контент-план', 'Календарь', 'Статистика'] as const} value={t} onChange={setT} />
+      <Tabs tabs={['Стратегия', 'Контент-план', 'Календарь', 'Площадки', 'Статистика']} value={t} onChange={setT} />
+      {t === 'Площадки' && <div className="grid g2">{SMM_PLATFORMS.map((b, i) => <BlockView key={i} b={b} />)}</div>}
       {t === 'Стратегия' && (
         <div className="grid g2">
           <div className="card"><h2>Цель квартала</h2><p className="muted" style={{ margin: 0 }}>300 заявок из соцсетей в месяц при цене заявки до 1 500 ₽. Основной канал — Instagram Reels, поддержка — VK и Telegram.</p></div>
@@ -159,7 +163,7 @@ export function Smm() {
       {sel && (
         <Modal title={sel.title} onClose={() => setSel(null)}>
           <div className="row">{statusBadge(sel.status)}<span className="badge">{sel.ch}</span><span className="badge">{sel.type}</span><span className="faint">{sel.day} декабря</span></div>
-          <div className="muted">Подпись и сценарий подготовил SMM-агент. Обложку сделал Дизайн-агент.</div>
+          <div className="muted">Подпись и сценарий подготовил Копирайтер. Обложку сделал Дизайнер.</div>
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <button className="btn" onClick={() => { setSel(null); go('editor'); }}>Открыть в монтажной</button>
             {sel.status !== 'опубликовано' && (
@@ -215,7 +219,7 @@ export function Editor() {
   };
   return (
     <div className="page" style={{ maxWidth: 'none' }}>
-      <PageHead title="Монтажная" sub="Упрощённый монтаж Reels и клипов с помощью Монтаж-агента">
+      <PageHead title="Монтажка" sub="Видеостудия: Монтажёр собирает ролики из снятого в цеху, версии 9:16, 1:1 и 16:9">
         <button className="btn" onClick={runAi} disabled={ai !== null}>✦ {ai !== null ? `ИИ монтирует… ${ai}%` : 'Смонтировать с ИИ'}</button>
         <button className="btn primary" onClick={() => toast('Ролик отправлен на согласование, 1080×1920')}>Экспорт и согласование</button>
       </PageHead>
@@ -281,8 +285,8 @@ export function Ppc() {
   const leads = camps.reduce((s, c) => s + c.leads, 0);
   return (
     <div className="page">
-      <PageHead title="Контекстная реклама" sub="Яндекс Директ: поиск, РСЯ, ретаргетинг">
-        <button className="btn" onClick={() => toast('Директ-агент подбирает минус-слова, результат будет в эфире')}>✦ Минус-слова</button>
+      <PageHead title="Реклама в Яндексе и VK" sub="Яндекс Директ и VK Реклама · цель: заявка до 3 000 ₽, реклама до 15% от продаж">
+        <button className="btn" onClick={() => toast('Оптимизатор Директа подбирает минус-слова, результат будет в эфире')}>✦ Минус-слова</button>
         <button className="btn primary" onClick={() => toast(role === 'owner' ? 'Черновик кампании создан' : 'Черновик кампании создан и отправлен на согласование')}>＋ Кампания</button>
       </PageHead>
       <div className="grid g4" style={{ marginBottom: 14 }}>
@@ -306,7 +310,8 @@ export function Ppc() {
       </div>
       <div className="grid g2" style={{ marginTop: 14 }}>
         <div className="card"><h2>Заявки по кампаниям</h2><HBars rows={camps.map((c) => ({ label: c.name, value: c.leads }))} /></div>
-        <div className="card"><h2>Рекомендации Директ-агента</h2>
+        {PPC_EXTRA.map((b, i) => <BlockView key={i} b={b} />)}
+        <div className="card"><h2>Рекомендации Оптимизатора Директа</h2>
           <div className="list">
             {['Поднять ставку на «угловая кухня» на 10%: позиция 4, заявки дешевле среднего', 'Перенести 8 000 ₽ из «Детские» в ретаргетинг: CPL 862 ₽ против 2 350 ₽', 'Добавить 23 минус-слова по «Гардеробные · РСЯ»'].map((r) => (
               <div key={r} className="li" style={{ alignItems: 'center' }}><span style={{ flex: 1 }}>{r}</span><button className="btn sm ok" onClick={() => toast('Рекомендация применена (демо)')}>Применить</button></div>

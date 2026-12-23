@@ -95,7 +95,7 @@ export function Efir() {
         ))}
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
-        {names.map((n) => <button key={n} className={'btn sm' + (filter === n ? ' primary' : '')} onClick={() => setFilter(n)}>{n}</button>)}
+        <select className="input" style={{ width: 260 }} value={filter} onChange={(e) => setFilter(e.target.value)}>{names.map((n) => <option key={n}>{n}</option>)}</select>
       </div>
       <div className="card">
         <div className="list">
@@ -122,7 +122,7 @@ export function Tasks() {
   const [tasks, setTasks] = useState(TASKS);
   const [dir, setDir] = useState('Все');
   const [show, setShow] = useState(false);
-  const [draft, setDraft] = useState({ title: '', owner: 'SEO-агент', dir: 'SEO', due: '15 дек' });
+  const [draft, setDraft] = useState({ title: '', owner: 'SEO-автор', dir: 'SEO', due: '15 дек' });
   const dirs = ['Все', 'SEO', 'SMM', 'Контекст', 'Аналитика', 'Управление'];
   const move = (id: string, d: number) => setTasks(tasks.map((t) => {
     if (t.id !== id) return t;
@@ -195,11 +195,14 @@ export function Agents() {
   const canEdit = role !== 'marketer';
   return (
     <div className="page">
-      <PageHead title="Агенты" sub="Команда ИИ-агентов маркетинга. Главный агент — Шеф, он распределяет задачи">
+      <PageHead title="Агенты" sub="23 агента в 5 группах. Агент готовит, Контролёр проверяет, человек решает">
         <button className="btn" disabled={!canEdit} onClick={() => toast('Мастер создания агента откроется в рабочей версии')}>＋ Новый агент</button>
       </PageHead>
+      {[...new Set(agents.map((a) => a.group))].map((g) => (
+      <div key={g} style={{ marginBottom: 22 }}>
+      <div className="navgroup" style={{ padding: '0 0 10px' }}>{g} · {agents.filter((a) => a.group === g).length}</div>
       <div className="grid g3">
-        {agents.map((x) => (
+        {agents.filter((a) => a.group === g).map((x) => (
           <div key={x.id} className="card">
             <div className="row" style={{ flexWrap: 'nowrap', marginBottom: 8 }}>
               <span style={{ fontSize: 28 }}>{x.emoji}</span>
@@ -207,7 +210,7 @@ export function Agents() {
               {statusBadge(x.status)}
             </div>
             <p className="muted" style={{ margin: '0 0 10px', fontSize: 13 }}>{x.desc}</p>
-            <div className="row" style={{ marginBottom: 12 }}>{x.skills.map((s) => <span key={s} className="badge">{s}</span>)}</div>
+            <div className="row" style={{ marginBottom: 12 }}><span className="badge">{x.model}</span>{x.skills.map((s) => <span key={s} className="badge wait">Без согласования: {s.toLowerCase()}</span>)}</div>
             <div className="row">
               <button className="btn sm primary" onClick={() => go('chats')}>Открыть чат</button>
               <button className="btn sm" onClick={() => setSel(x.id)}>Настройки</button>
@@ -218,6 +221,8 @@ export function Agents() {
           </div>
         ))}
       </div>
+      </div>
+      ))}
       {a && (
         <Modal title={`${a.emoji} ${a.name}`} onClose={() => setSel(null)}>
           {!canEdit && <div className="note">Маркетолог видит настройки, менять их могут директор и собственник.</div>}

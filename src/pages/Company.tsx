@@ -3,14 +3,14 @@ import { HBars, Kpi, LineChart, PageHead, Tabs, fmt, useApp } from '../ui';
 
 // Разделы компании для собственника и директора. Все цифры вымышленные.
 
-type Block =
+export type Block =
   | { t: 'table'; title: string; head: string[]; rows: (string | number)[][]; span?: boolean }
   | { t: 'bars'; title: string; rows: { label: string; value: number }[]; unit?: string }
   | { t: 'line'; title: string; labels: string[]; series: { name: string; data: number[]; color: string }[]; span?: boolean }
   | { t: 'progress'; title: string; rows: { label: string; value: number; plan: number; unit?: string }[] }
   | { t: 'list'; title: string; rows: { k: string; v: string; tone?: 'ok' | 'bad' | 'wait' }[] };
 
-type Section = { title: string; sub: string; kpis: { label: string; value: string; delta?: number; hint?: string }[]; tabs: Record<string, Block[]> };
+export type Section = { title: string; sub: string; kpis: { label: string; value: string; delta?: number; hint?: string }[]; tabs: Record<string, Block[]> };
 
 const M = ['июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 const A = 'var(--accent)', B = 'var(--chart-2)';
@@ -262,7 +262,7 @@ export const COMPANY: Record<string, Section> = {
 
 const toneCls = { ok: 'badge ok', bad: 'badge bad', wait: 'badge wait' };
 
-function BlockView({ b }: { b: Block }) {
+export function BlockView({ b }: { b: Block }) {
   if (b.t === 'table')
     return (
       <div className={'card' + (b.span ? ' span2' : '')} style={{ overflowX: 'auto' }}>
@@ -270,7 +270,7 @@ function BlockView({ b }: { b: Block }) {
         <table><thead><tr>{b.head.map((h, i) => <th key={h} className={i > 0 && typeof b.rows[0][i] === 'number' ? 'n' : ''}>{h}</th>)}</tr></thead>
           <tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => {
             const s = String(c);
-            const tone = /риск|просроч|заказать|задержк/.test(s) ? 'badge bad' : /готов|в срок|в графике|в норме|оффер/.test(s) ? 'badge ok' : '';
+            const tone = /риск|просроч|заказать|задержк|не назван|негатив|выше порога/.test(s) ? 'badge bad' : /ждёт|в работе|задание выдано/.test(s) ? 'badge wait' : /готов|в срок|в графике|в норме|оффер|назван|опубликовано|внесено|отвечено|в базе|активно/.test(s) ? 'badge ok' : '';
             return <td key={j} className={typeof c === 'number' ? 'n' : ''}>{j === 0 ? <b>{s}</b> : tone ? <span className={tone}>{s}</span> : s}</td>;
           })}</tr>)}</tbody></table>
       </div>
@@ -304,8 +304,11 @@ function BlockView({ b }: { b: Block }) {
 }
 
 export function CompanyPage({ id }: { id: string }) {
+  return <SpecPage s={COMPANY[id]} />;
+}
+
+export function SpecPage({ s, note }: { s: Section; note?: string }) {
   const { toast } = useApp();
-  const s = COMPANY[id];
   const names = Object.keys(s.tabs);
   const [tab, setTab] = useState(names[0]);
   const cur = s.tabs[tab] ? tab : names[0];
@@ -318,6 +321,7 @@ export function CompanyPage({ id }: { id: string }) {
       <div className="grid g4" style={{ marginBottom: 14 }}>
         {s.kpis.map((k) => <Kpi key={k.label} {...k} />)}
       </div>
+      {note && <div className="note" style={{ marginBottom: 14 }}>{note}</div>}
       {names.length > 1 && <Tabs tabs={names} value={cur} onChange={setTab} />}
       <div className="grid g2">{s.tabs[cur].map((b, i) => <BlockView key={cur + i} b={b} />)}</div>
     </div>

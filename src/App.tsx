@@ -3,6 +3,7 @@ import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } fro
 import { AppCtx, Logo, store } from './ui';
 import Chats from './pages/Chats';
 import { CompanyPage } from './pages/Company';
+import { DirectionPage } from './pages/Directions';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
 
@@ -92,6 +93,8 @@ export default function App() {
     chats: <Chats key={user.id} />,
     efir: <Efir />, tasks: <Tasks />, agents: <Agents />, seo: <Seo />, smm: <Smm />, editor: <Editor />,
     ppc: <Ppc />, analytics: <Analytics />, processes: <Processes />, stack: <Stack />, access: <Access />,
+    llm: <DirectionPage key="llm" id="llm" />, avito: <DirectionPage key="avito" id="avito" />, reviews: <DirectionPage key="reviews" id="reviews" />,
+    franchise: <DirectionPage key="franchise" id="franchise" />, radar: <DirectionPage key="radar" id="radar" />,
     overview: <CompanyPage key="overview" id="overview" />, sales: <CompanyPage key="sales" id="sales" />,
     production: <CompanyPage key="production" id="production" />, logistics: <CompanyPage key="logistics" id="logistics" />,
     finance: <CompanyPage key="finance" id="finance" />, supply: <CompanyPage key="supply" id="supply" />,
@@ -107,7 +110,7 @@ export default function App() {
             <div><b>Вардек · Платформа</b><small>демо платформы</small></div>
             <button className="btn ghost sm mobilemenu" style={{ marginLeft: 'auto' }} onClick={() => setMenu(false)}>✕</button>
           </div>
-          <div className="status-strip"><i /> Цех онлайн · 7 агентов</div>
+          <div className="status-strip"><i /> Онлайн · 23 агента</div>
           {groups.map((g) => (
             <div key={g}>
               <div className="navgroup">{g}</div>
