@@ -141,3 +141,12 @@ export function Logo({ size = 34 }: { size?: number }) {
     </svg>
   );
 }
+
+// Скачивание файла из браузера (демо: CSV с вымышленными цифрами)
+export function downloadCsv(name: string, rows: (string | number)[][]) {
+  const csv = '\ufeff' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}

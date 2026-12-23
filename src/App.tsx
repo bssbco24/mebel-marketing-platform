@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { APPROVALS, ROLE_LABEL, SECTIONS, USERS, type SectionId, type User } from './data';
+import { ADMIN, APPROVALS, ROLE_LABEL, SECTIONS, type SectionId, type User } from './data';
 import { AppCtx, Logo, store } from './ui';
 import Chats from './pages/Chats';
 import { CompanyPage } from './pages/Company';
+import { Knowledge, Learning, Reports } from './pages/Knowledge';
 import { DirectionPage } from './pages/Directions';
 import { Access, Agents, Efir, Home, Processes, Stack, Tasks } from './pages/Work';
 import { Analytics, Editor, Ppc, Seo, Smm } from './pages/Marketing';
@@ -20,32 +21,27 @@ function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (t: Theme) =
 const readHash = () => (location.hash.replace(/^#\/?/, '') || 'home') as SectionId;
 
 function Login({ onLogin, theme, setTheme }: { onLogin: (u: User) => void; theme: Theme; setTheme: (t: Theme) => void }) {
-  const [sel, setSel] = useState(USERS[0].id);
-  const [pass, setPass] = useState('demo');
-  const u = USERS.find((x) => x.id === sel)!;
+  const [login, setLogin] = useState('Админ');
+  const [pass, setPass] = useState('');
+  const [err, setErr] = useState(false);
   return (
     <div className="login">
       <div style={{ position: 'fixed', top: 14, right: 18, width: 190 }}><ThemeToggle theme={theme} setTheme={setTheme} /></div>
       <div className="loginbox">
         <div className="card loginhero">
           <Logo size={52} />
-          <h1>Вардек · платформа <span className="gold">цифрового производства</span></h1>
-          <p className="muted">Маркетинг, продажи, производство, логистика и финансы с командой ИИ-агентов в одном кабинете. У каждой роли свои разделы и права.</p>
-          <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Пароль для всех учёток: <b>demo</b></div>
+          <h1>Вардек · платформа <span className="gold">цифрового маркетинга</span></h1>
+          <p className="muted">8 направлений маркетинга, 23 ИИ-агента, самообучение, база знаний и отчёты в одном кабинете.</p>
+          <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Вход для показа: <b>Админ</b>, пароль <b>12345678</b></div>
         </div>
-        <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); if (pass === 'demo') onLogin(u); }}>
-          <h2 style={{ marginBottom: 14 }}>Вход</h2>
-          {USERS.map((x) => (
-            <button type="button" key={x.id} className={'rolecard' + (x.id === sel ? ' sel' : '')} onClick={() => setSel(x.id)}>
-              <span className="avatar">{x.initials}</span>
-              <span style={{ flex: 1 }}><b>{x.name}</b><br /><span className="faint" style={{ fontSize: 12.5 }}>{x.title}</span></span>
-              <span className="badge gold">{ROLE_LABEL[x.role]}</span>
-            </button>
-          ))}
+        <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); const ok = ['админ', 'admin'].includes(login.trim().toLowerCase()) && pass === '12345678'; setErr(!ok); if (ok) onLogin(ADMIN); }}>
+          <h2 style={{ marginBottom: 14 }}>Вход в личный кабинет</h2>
+          <label className="muted" style={{ display: 'block', margin: '0 0 6px' }}>Логин</label>
+          <input className="input" value={login} onChange={(e) => setLogin(e.target.value)} />
           <label className="muted" style={{ display: 'block', margin: '12px 0 6px' }}>Пароль</label>
-          <input className="input" type="password" value={pass} onChange={(e) => setPass(e.target.value)} />
-          {pass !== 'demo' && <div className="down" style={{ fontSize: 12.5, marginTop: 6 }}>В демо пароль: demo</div>}
-          <button className="btn primary" style={{ width: '100%', marginTop: 14, padding: 12 }} type="submit">Войти как {u.name}</button>
+          <input className="input" type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
+          {err && <div className="down" style={{ fontSize: 12.5, marginTop: 6 }}>Неверный логин или пароль. В демо: Админ / 12345678</div>}
+          <button className="btn primary" style={{ width: '100%', marginTop: 14, padding: 12 }} type="submit">Войти</button>
         </form>
       </div>
     </div>
@@ -55,7 +51,7 @@ function Login({ onLogin, theme, setTheme }: { onLogin: (u: User) => void; theme
 export default function App() {
   const [user, setUser] = useState<User | null>(() => {
     const id = store.get('mebel-user');
-    return USERS.find((u) => u.id === id) ?? null;
+    return id === ADMIN.id ? ADMIN : null;
   });
   const [section, setSection] = useState<SectionId>(readHash);
   const [toastText, setToastText] = useState<string | null>(null);
@@ -95,6 +91,7 @@ export default function App() {
     ppc: <Ppc />, analytics: <Analytics />, processes: <Processes />, stack: <Stack />, access: <Access />,
     llm: <DirectionPage key="llm" id="llm" />, avito: <DirectionPage key="avito" id="avito" />, reviews: <DirectionPage key="reviews" id="reviews" />,
     franchise: <DirectionPage key="franchise" id="franchise" />, radar: <DirectionPage key="radar" id="radar" />,
+    learning: <Learning />, knowledge: <Knowledge />, reports: <Reports />,
     overview: <CompanyPage key="overview" id="overview" />, sales: <CompanyPage key="sales" id="sales" />,
     production: <CompanyPage key="production" id="production" />, logistics: <CompanyPage key="logistics" id="logistics" />,
     finance: <CompanyPage key="finance" id="finance" />, supply: <CompanyPage key="supply" id="supply" />,

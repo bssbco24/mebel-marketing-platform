@@ -1,3 +1,4 @@
+import { PROMPTS } from './Knowledge';
 import { useEffect, useRef, useState } from 'react';
 import { AGENTS, SITES } from '../data';
 import { Modal, store, useApp } from '../ui';
@@ -55,7 +56,7 @@ function makeReply(agentId: string, text: string): Omit<Msg, 'id' | 'from'> {
   const a = agentOf(agentId);
   const art = (title: string, kind: string, body: string): Artifact => ({ id: uid(), title, kind, body });
   if (/контент|план|недел/.test(t))
-    return { text: `${a.name}: собрал контент-план. Открой артефакт, чтобы посмотреть и отправить на согласование.`, artifact: art('Контент-план на неделю', 'Контент-план', 'Пн · Instagram · Reels «Сборка шкафа за 60 сек»\nВт · VK · Карусель «5 идей для прихожей»\nСр · Telegram · Пост «Как выбрать фурнитуру»\nЧт · Дзен · Статья «Кухня из массива: плюсы и минусы»\nПт · Instagram · Stories «Экскурсия по цеху»\nСб · VK · Отзыв клиента (видео)\nВс · Pinterest · 10 пинов «Скандинавская кухня»') };
+    return { text: `${a.name}: собрал контент-план. Открой артефакт, чтобы посмотреть и отправить на согласование.`, artifact: art('Контент-план на неделю', 'Контент-план', 'Пн · Instagram · Reels «Сборка шкафа за 60 сек»\nВт · VK · Карусель «5 идей для прихожей»\nСр · Telegram · Пост «Как выбрать фурнитуру»\nЧт · Дзен · Статья «Кухня из массива: плюсы и минусы»\nПт · Instagram · Stories «Экскурсия по цеху»\nСб · VK · Отзыв клиента (видео)\nВс · Яндекс Ритм · Видео «Скандинавская кухня»') };
   if (/стать|текст|seo|сео/.test(t))
     return { text: `${a.name}: написал черновик статьи на 5 800 знаков под запрос «кухни на заказ». Ключевые слова распределены, есть 3 ссылки на каталог.`, artifact: art('Статья: «Кухня на заказ: 7 шагов»', 'Статья', '1. Замер помещения\n2. Выбор планировки (прямая, угловая, П-образная)\n3. Материалы фасадов: МДФ, массив, эмаль\n4. Столешница и фурнитура\n5. 3D-проект и смета\n6. Производство 14–21 день\n7. Доставка и сборка\n\nCTA: «Закажите бесплатный замер»') };
   if (/реклам|директ|кампан|объявл/.test(t))
@@ -219,6 +220,10 @@ export default function Chats() {
         </div>
 
         <div className="composer">
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+            <span className="faint" style={{ fontSize: 12 }}>Подсказки:</span>
+            {PROMPTS.slice(0, 5).map((p) => <button key={p.title} className="btn ghost sm" title={p.text} onClick={() => setInput(p.text)}>✦ {p.title}</button>)}
+          </div>
           <div className="box">
             <textarea placeholder={`Напишите ${agentOf(chat.agentId).name}… (попробуйте: «контент-план», «статья», «кампания», «ролик», «отчёт», «лендинг»)`} value={input} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} />
@@ -304,7 +309,7 @@ export default function Chats() {
       )}
       {newProj && (
         <Modal title="Новый проект" onClose={() => setNewProj(false)}>
-          <input className="input" autoFocus placeholder="Например: Запуск Pinterest" value={projName} onChange={(e) => setProjName(e.target.value)} />
+          <input className="input" autoFocus placeholder="Например: Запуск Rutube" value={projName} onChange={(e) => setProjName(e.target.value)} />
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <button className="btn primary" disabled={!projName.trim()} onClick={() => {
               const p = { id: uid(), name: projName.trim(), desc: '' };

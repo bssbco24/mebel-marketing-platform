@@ -10,6 +10,8 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 export type User = { id: string; name: string; role: Role; title: string; login: string; initials: string };
 
+export const ADMIN: User = { id: 'admin', name: 'Админ', role: 'owner', title: 'Администратор демо', login: 'Админ', initials: 'А' };
+
 export const USERS: User[] = [
   { id: 'u1', name: 'Дмитрий Тихонов', role: 'owner', title: 'Собственник', login: 'owner', initials: 'ДТ' },
   { id: 'u2', name: 'Елена Смирнова', role: 'director', title: 'Коммерческий директор', login: 'director', initials: 'ЕС' },
@@ -22,6 +24,7 @@ export type SectionId =
   | 'home' | 'chats' | 'efir' | 'tasks' | 'agents' | 'seo' | 'smm' | 'editor'
   | 'ppc' | 'analytics' | 'processes' | 'stack' | 'access'
   | 'llm' | 'avito' | 'reviews' | 'franchise' | 'radar'
+  | 'learning' | 'knowledge' | 'reports'
   | 'overview' | 'sales' | 'production' | 'logistics' | 'finance' | 'supply' | 'hr' | 'service';
 
 export type Section = { id: SectionId; label: string; icon: string; group: string; roles: Role[] };
@@ -42,6 +45,9 @@ export const SECTIONS: Section[] = [
   { id: 'radar', label: '8. Радар конкурентов', icon: '◎', group: 'Маркетинг · 8 направлений', roles: ['owner', 'director', 'marketer'] },
   { id: 'editor', label: 'Монтажка', icon: '▶', group: 'Инструменты', roles: ['owner', 'director', 'marketer'] },
   { id: 'analytics', label: 'Аналитика и воронки', icon: '▥', group: 'Инструменты', roles: ['owner', 'director', 'marketer'] },
+  { id: 'learning', label: 'Самообучение', icon: '⟳', group: 'Знания и отчёты', roles: ['owner', 'director', 'marketer'] },
+  { id: 'knowledge', label: 'База знаний', icon: '❖', group: 'Знания и отчёты', roles: ['owner', 'director', 'marketer'] },
+  { id: 'reports', label: 'Архив отчётов', icon: '⇩', group: 'Знания и отчёты', roles: ['owner', 'director', 'marketer'] },
   { id: 'overview', label: 'Сводка компании', icon: '◆', group: 'Компания · следующий этап', roles: ['owner'] },
   { id: 'sales', label: 'Продажи', icon: '₽', group: 'Компания · следующий этап', roles: ['owner', 'director'] },
   { id: 'production', label: 'Производство', icon: '⚙', group: 'Компания · следующий этап', roles: ['owner', 'director'] },
@@ -161,7 +167,7 @@ export const SEO_SOURCES = [
   { name: 'VC.ru', posts: 6, views: 21300, clicks: 410 },
   { name: 'Яндекс Карты (отзывы)', posts: 148, views: 52100, clicks: 980 },
   { name: 'Avito (услуги)', posts: 12, views: 34800, clicks: 620 },
-  { name: 'Pinterest', posts: 64, views: 40200, clicks: 350 },
+  { name: 'Яндекс Ритм', posts: 64, views: 40200, clicks: 350 },
   { name: 'Отзовик / Профи.ру', posts: 9, views: 11700, clicks: 140 },
 ];
 
@@ -170,7 +176,7 @@ export const SMM_CHANNELS = [
   { name: 'VK', followers: 15300, reach: 96000, views: 214000, profile: 3100, clicks: 1120, leads: 58, deals: 14 },
   { name: 'Telegram', followers: 6400, reach: 38000, views: 61000, profile: 900, clicks: 640, leads: 31, deals: 9 },
   { name: 'Дзен', followers: 3900, reach: 71000, views: 86400, profile: 700, clicks: 1240, leads: 22, deals: 5 },
-  { name: 'Pinterest', followers: 2100, reach: 40200, views: 40200, profile: 300, clicks: 350, leads: 6, deals: 1 },
+  { name: 'Яндекс Ритм', followers: 2100, reach: 40200, views: 40200, profile: 300, clicks: 350, leads: 6, deals: 1 },
 ];
 
 export type Post = { day: number; ch: string; title: string; type: string; status: 'идея' | 'в работе' | 'на согласовании' | 'опубликовано' };
@@ -189,7 +195,7 @@ export const POSTS: Post[] = [
   { day: 12, ch: 'VK', title: 'Старт акции −15%', type: 'Карусель', status: 'в работе' },
   { day: 12, ch: 'Instagram', title: 'Гардеробная мечты', type: 'Reels', status: 'в работе' },
   { day: 15, ch: 'Instagram', title: 'Дизайнер отвечает на вопросы', type: 'Live', status: 'идея' },
-  { day: 16, ch: 'Pinterest', title: 'Пины: скандинавские кухни', type: 'Пины', status: 'идея' },
+  { day: 16, ch: 'Яндекс Ритм', title: 'Видео: скандинавские кухни', type: 'Видео', status: 'идея' },
   { day: 17, ch: 'VK', title: 'Розыгрыш журнального стола', type: 'Пост', status: 'идея' },
   { day: 18, ch: 'Telegram', title: 'Новогодний график производства', type: 'Пост', status: 'идея' },
   { day: 19, ch: 'Instagram', title: 'Мебель для маленькой детской', type: 'Reels', status: 'идея' },

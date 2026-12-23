@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CAMPAIGNS, DAYS, KEYWORDS, LEADS_BY_DAY, POSTS, SEO_SOURCES, SITES, SMM_CHANNELS, SOURCES, TRAFFIC_BY_DAY, type Post } from '../data';
 import { BlockView } from './Company';
 import { PPC_EXTRA, SEO_EXTRA, SMM_PLATFORMS } from './Directions';
-import { HBars, Kpi, LineChart, Modal, PageHead, Tabs, fmt, rub, statusBadge, useApp } from '../ui';
+import { HBars, Kpi, LineChart, Modal, PageHead, Tabs, downloadCsv, fmt, rub, statusBadge, useApp } from '../ui';
 
 /* ---------- SEO ---------- */
 export function Seo() {
@@ -88,7 +88,7 @@ export function Seo() {
 }
 
 /* ---------- SMM ---------- */
-const CH_COLOR: Record<string, string> = { Instagram: 'var(--violet-soft)', VK: 'var(--info-soft)', Telegram: 'rgb(34 158 217 / 13%)', 'Дзен': 'rgb(20 20 30 / 7%)', Pinterest: 'var(--accent-soft)' };
+const CH_COLOR: Record<string, string> = { Instagram: 'var(--violet-soft)', VK: 'var(--info-soft)', Telegram: 'rgb(34 158 217 / 13%)', 'Дзен': 'rgb(20 20 30 / 7%)', 'Яндекс Ритм': 'var(--accent-soft)' };
 export function Smm() {
   const { toast, role, go } = useApp();
   const [t, setT] = useState<string>('Календарь');
@@ -104,7 +104,9 @@ export function Smm() {
         <button className="btn" onClick={() => go('editor')}>▶ Монтажная</button>
         <button className="btn primary" onClick={() => setAddDay(10)}>＋ Публикация</button>
       </PageHead>
-      <Tabs tabs={['Стратегия', 'Контент-план', 'Календарь', 'Площадки', 'Статистика']} value={t} onChange={setT} />
+      <Tabs tabs={['Стратегия', 'Контент-план', 'Календарь', 'Публикация', 'Площадки', 'Статистика', 'Аналитика соцсетей']} value={t} onChange={setT} />
+      {t === 'Публикация' && <SmmPublish />}
+      {t === 'Аналитика соцсетей' && <SmmAnalytics />}
       {t === 'Площадки' && <div className="grid g2">{SMM_PLATFORMS.map((b, i) => <BlockView key={i} b={b} />)}</div>}
       {t === 'Стратегия' && (
         <div className="grid g2">
@@ -188,6 +190,85 @@ export function Smm() {
         </Modal>
       )}
     </div>
+  );
+}
+
+/* ---------- SMM: публикация и аналитика по соцсетям ---------- */
+const NETS = ['Instagram', 'VK', 'Яндекс Ритм', 'Telegram'] as const;
+type Net = (typeof NETS)[number];
+const QUEUE = [
+  { when: '24 дек, 10:00', net: 'Instagram' as Net, title: 'Reels: угловая кухня до и после' },
+  { when: '24 дек, 12:00', net: 'VK' as Net, title: 'Карусель: 5 идей для прихожей' },
+  { when: '24 дек, 15:00', net: 'Telegram' as Net, title: 'Пост: как выбрать фурнитуру' },
+  { when: '25 дек, 11:00', net: 'Яндекс Ритм' as Net, title: 'Видео: экскурсия по цеху' },
+  { when: '25 дек, 18:00', net: 'Instagram' as Net, title: 'Карусель: кухни в стиле минимализм' },
+];
+
+function SmmPublish() {
+  const { toast } = useApp();
+  const [mode, setMode] = useState<Record<Net, 'авто' | 'вручную'>>({ Instagram: 'авто', VK: 'авто', 'Яндекс Ритм': 'авто', Telegram: 'авто' });
+  const [done, setDone] = useState<string[]>([]);
+  return (
+    <div className="grid g2">
+      <div className="card span2">
+        <h2>Интеграции</h2>
+        <div className="grid g4">
+          {NETS.map((n) => (
+            <div key={n} className="card" style={{ background: 'var(--surface-2)' }}>
+              <div className="row" style={{ justifyContent: 'space-between' }}><b>{n}</b><span className="badge ok">подключено</span></div>
+              <div className="faint" style={{ fontSize: 12.5, margin: '6px 0 10px' }}>{n === 'Instagram' ? 'Через сервис автопостинга, без цен и акций' : n === 'Яндекс Ритм' ? 'Автозагрузка, модерация до 5 часов' : 'Через API площадки'}</div>
+              <Tabs tabs={['авто', 'вручную'] as const} value={mode[n]} onChange={(v) => { setMode({ ...mode, [n]: v }); toast(`${n}: ${v === 'авто' ? 'автопостинг включён' : 'публикация вручную'}`); }} />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card span2">
+        <h2>Очередь публикаций</h2>
+        <table><thead><tr><th>Когда</th><th>Соцсеть</th><th>Публикация</th><th>Режим</th><th /></tr></thead>
+          <tbody>{QUEUE.map((q) => {
+            const posted = done.includes(q.title);
+            return (
+              <tr key={q.title}><td className="muted">{q.when}</td><td><span className="badge" style={{ background: CH_COLOR[q.net] }}>{q.net}</span></td><td><b>{q.title}</b></td>
+                <td>{posted ? <span className="badge ok">опубликовано</span> : mode[q.net] === 'авто' ? <span className="badge">выйдет автоматически</span> : <span className="badge wait">ждёт сотрудника</span>}</td>
+                <td className="n">{!posted && <button className="btn sm" onClick={() => { setDone([...done, q.title]); toast(`Опубликовано в ${q.net} вручную`); }}>Выложить сейчас</button>}</td></tr>
+            );
+          })}</tbody></table>
+        <div className="note" style={{ marginTop: 10 }}>В ручном режиме платформа готовит текст, обложку и видео, сотрудник выкладывает сам и отмечает публикацию.</div>
+      </div>
+    </div>
+  );
+}
+
+const NET_DATA: Record<Net, { followers: number[]; reach: number[]; er: string; best: string }> = {
+  Instagram: { followers: [21900, 22300, 22800, 23200, 23700, 24100, 24500, 24800], reach: [31, 35, 38, 36, 42, 45, 47, 49], er: '4,8%', best: 'Reels «до/после»' },
+  VK: { followers: [13600, 13800, 14000, 14300, 14600, 14900, 15100, 15300], reach: [18, 19, 21, 22, 22, 24, 25, 26], er: '3,1%', best: 'Карусели с планировками' },
+  'Яндекс Ритм': { followers: [600, 800, 1000, 1200, 1500, 1700, 1900, 2100], reach: [4, 5, 7, 8, 9, 11, 12, 14], er: '5,6%', best: 'Видео из цеха' },
+  Telegram: { followers: [5600, 5700, 5800, 5900, 6000, 6100, 6300, 6400], reach: [7, 7, 8, 8, 9, 9, 10, 10], er: '6,2%', best: 'Советы дизайнера' },
+};
+
+function SmmAnalytics() {
+  const { toast } = useApp();
+  const [net, setNet] = useState<Net>('Instagram');
+  const d = NET_DATA[net];
+  const W8 = ['н45', 'н46', 'н47', 'н48', 'н49', 'н50', 'н51', 'н52'];
+  const growth = d.followers[7] - d.followers[0];
+  return (
+    <>
+      <div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+        <Tabs tabs={NETS} value={net} onChange={setNet} />
+        <button className="btn" onClick={() => { downloadCsv(`vardek-${net}-otchet.csv`, [['Неделя', 'Подписчики', 'Охват, тыс.'], ...W8.map((w, i) => [w, d.followers[i], d.reach[i]])]); toast(`Отчёт по ${net} скачан`); }}>⇩ Отчёт по {net}</button>
+      </div>
+      <div className="grid g4" style={{ marginBottom: 14 }}>
+        <Kpi label="Подписчики" value={fmt(d.followers[7])} hint={`+${fmt(growth)} за 8 недель`} />
+        <Kpi label="Охват за неделю" value={`${d.reach[7]} тыс.`} delta={Math.round((d.reach[7] / d.reach[6] - 1) * 100)} />
+        <Kpi label="Вовлечённость" value={d.er} />
+        <Kpi label="Лучший формат" value={d.best} />
+      </div>
+      <div className="grid g2">
+        <div className="card"><h2>Рост подписчиков · {net}</h2><LineChart labels={W8} series={[{ name: 'Подписчики', data: d.followers, color: 'var(--accent)' }]} /></div>
+        <div className="card"><h2>Охват по неделям, тыс. · {net}</h2><LineChart labels={W8} series={[{ name: 'Охват', data: d.reach, color: 'var(--chart-2)' }]} /></div>
+      </div>
+    </>
   );
 }
 
@@ -334,14 +415,35 @@ export function Analytics() {
     VK: [['Просмотры', 214000], ['Переходы в профиль', 3100], ['Переходы на сайт', 1120], ['Заявки', 58], ['Сделки', 14]],
     Telegram: [['Просмотры', 61000], ['Переходы в канал', 900], ['Переходы на сайт', 640], ['Заявки', 31], ['Сделки', 9]],
   };
-  const f = funnels[ch];
+  const { toast } = useApp();
+  const [period, setPeriod] = useState<string>('1–9 декабря');
+  const [from, setFrom] = useState('2026-12-01');
+  const [to, setTo] = useState('2026-12-09');
+  const K: Record<string, number> = { 'Неделя': 0.8, '1–9 декабря': 1, 'Месяц': 3.3, 'Квартал': 9.6, 'Год': 34, 'Свой период': Math.max(0.11, ((new Date(to).getTime() - new Date(from).getTime()) / 864e5 + 1) / 9) };
+  const k = K[period] ?? 1;
+  const sc = (n: number) => Math.round(n * k);
+  const f = funnels[ch].map(([n, v]) => [n, sc(v)] as [string, number]);
+  const label = period === 'Свой период' ? `${from.split('-').reverse().join('.')} – ${to.split('-').reverse().join('.')}` : period;
+  const download = () => {
+    downloadCsv(`vardek-dashboard-${label.replace(/[^0-9a-zа-я.-]+/gi, '_')}.csv`, [
+      ['Дашборд Вардек (демо, данные вымышленные)'], ['Период', label], [],
+      ['Источник', 'Визиты', 'Заявки', 'Сделки', ...(showMoney ? ['Выручка, ₽', 'Расход, ₽'] : [])],
+      ...SOURCES.map((x) => [x.name, sc(x.visits), sc(x.leads), sc(x.deals), ...(showMoney ? [sc(x.revenue), sc(x.cost)] : [])]),
+      [], ['Воронка: ' + ch], ...f,
+    ]);
+    toast('Дашборд скачан: CSV открывается в Excel');
+  };
   return (
     <div className="page">
-      <PageHead title="Аналитика и воронки" sub="Откуда пришли люди, сколько оставили заявок и сколько купили. Период: 1–9 декабря" />
+      <PageHead title="Аналитика и воронки" sub={`Откуда пришли люди, сколько оставили заявок и сколько купили. Период: ${label}`}>
+        <select className="input" style={{ width: 150 }} value={period} onChange={(e) => setPeriod(e.target.value)}>{Object.keys(K).map((x) => <option key={x}>{x}</option>)}</select>
+        {period === 'Свой период' && <><input className="input" type="date" style={{ width: 150 }} value={from} onChange={(e) => setFrom(e.target.value)} /><input className="input" type="date" style={{ width: 150 }} value={to} onChange={(e) => setTo(e.target.value)} /></>}
+        <button className="btn primary" onClick={download}>⇩ Скачать дашборд</button>
+      </PageHead>
       <div className="grid g4" style={{ marginBottom: 14 }}>
-        <Kpi label="Визиты" value={fmt(41490)} delta={10} />
-        <Kpi label="Заявки" value="552" delta={13} />
-        <Kpi label="Сделки" value="131" delta={8} />
+        <Kpi label="Визиты" value={fmt(sc(41490))} delta={10} />
+        <Kpi label="Заявки" value={fmt(sc(552))} delta={13} />
+        <Kpi label="Сделки" value={fmt(sc(131))} delta={8} />
         {showMoney ? <Kpi label="ROMI" value="6 880%" delta={5} /> : <Kpi label="Конверсия в заявку" value="1,33%" delta={3} />}
       </div>
       <div className="card" style={{ marginBottom: 14 }}>
@@ -361,14 +463,14 @@ export function Analytics() {
         <table>
           <thead><tr><th>Источник</th><th className="n">Визиты</th><th className="n">Заявки</th><th className="n">Конв.</th><th className="n">Сделки</th>{showMoney && <><th className="n">Выручка</th><th className="n">Расход</th><th className="n">CAC</th></>}</tr></thead>
           <tbody>{SOURCES.map((s) => (
-            <tr key={s.name}><td><b>{s.name}</b></td><td className="n">{fmt(s.visits)}</td><td className="n">{s.leads}</td><td className="n">{((s.leads / s.visits) * 100).toFixed(1)}%</td><td className="n">{s.deals}</td>
-              {showMoney && <><td className="n">{rub(s.revenue)}</td><td className="n">{rub(s.cost)}</td><td className="n">{s.cost ? rub(Math.round(s.cost / s.deals)) : '—'}</td></>}</tr>
+            <tr key={s.name}><td><b>{s.name}</b></td><td className="n">{fmt(sc(s.visits))}</td><td className="n">{fmt(sc(s.leads))}</td><td className="n">{((s.leads / s.visits) * 100).toFixed(1)}%</td><td className="n">{fmt(sc(s.deals))}</td>
+              {showMoney && <><td className="n">{rub(sc(s.revenue))}</td><td className="n">{rub(sc(s.cost))}</td><td className="n">{s.cost ? rub(Math.round(s.cost / s.deals)) : '—'}</td></>}</tr>
           ))}</tbody>
         </table>
         {!showMoney && <div className="note" style={{ marginTop: 10 }}>Выручка, расходы и CAC видны директору и собственнику.</div>}
       </div>
       <div className="grid g2">
-        <div className="card"><h2>Заявки по источникам</h2><HBars rows={SOURCES.map((s) => ({ label: s.name, value: s.leads }))} /></div>
+        <div className="card"><h2>Заявки по источникам</h2><HBars rows={SOURCES.map((s) => ({ label: s.name, value: sc(s.leads) }))} /></div>
         <div className="card"><h2>Трафик и заявки по дням</h2><LineChart labels={DAYS} series={[{ name: 'Заявки ×30', data: LEADS_BY_DAY.map((v) => v * 30), color: 'var(--chart-2)' }, { name: 'Визиты', data: TRAFFIC_BY_DAY, color: 'var(--accent)' }]} /></div>
       </div>
     </div>
