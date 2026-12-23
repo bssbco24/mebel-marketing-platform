@@ -309,7 +309,7 @@ export default function Chats() {
       )}
       {newProj && (
         <Modal title="Новый проект" onClose={() => setNewProj(false)}>
-          <input className="input" autoFocus placeholder="Например: Запуск Rutube" value={projName} onChange={(e) => setProjName(e.target.value)} />
+          <input className="input" autoFocus placeholder="Например: Запуск YouTube-канала" value={projName} onChange={(e) => setProjName(e.target.value)} />
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <button className="btn primary" disabled={!projName.trim()} onClick={() => {
               const p = { id: uid(), name: projName.trim(), desc: '' };

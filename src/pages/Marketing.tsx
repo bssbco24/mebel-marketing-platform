@@ -100,7 +100,7 @@ export function Smm() {
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: 31 }, (_, i) => i + 1)];
   return (
     <div className="page" style={{ maxWidth: 'none' }}>
-      <PageHead title="SMM" sub="VK, Telegram, Instagram, Яндекс Ритм, MAX, Одноклассники, Rutube, YouTube, Дзен · согласование пакетом на неделю">
+      <PageHead title="SMM" sub="VK, Telegram, Instagram, Яндекс Ритм, MAX, YouTube, Дзен · согласование пакетом на неделю">
         <button className="btn" onClick={() => go('editor')}>▶ Монтажная</button>
         <button className="btn primary" onClick={() => setAddDay(10)}>＋ Публикация</button>
       </PageHead>
