@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вардек: кухня под планировку</title>
+<meta name="claude:search" content="Демо подбора кухни под планировку квартиры для менеджера застройщика. Слева пример разговора с нейросетью, справа кухня в 3D, схема с размерами, состав модулей и цена. Можно сменить фасад, технику и размеры. Все данные вымышленные. Тёплый светлый фон, графит и красный акцент.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <img src="./favicon.svg" alt="" width="32" height="32">
+  <strong>Вардек: кухня под планировку</strong>
+  <span class="demo">Демо: планировки, модули и цены вымышленные</span>
+</header>
+<main id="main">
+  <section id="chat" aria-label="Пример диалога">
+    <div class="chat-head"><h2>Менеджер и нейросеть</h2><p>Пример диалога. Кухню и цену здесь считает та же программа, что и в коннекторе. В работе разговор ведёт Алиса.</p></div>
+    <div id="log" aria-live="polite"></div>
+    <div id="chips"></div>
+    <form id="form"><input id="msg" autocomplete="off" maxlength="300" aria-label="Сообщение" placeholder="Например: сделай в дубе"><button class="red">Отправить</button></form>
+  </section>
+  <section id="project" aria-label="Проект кухни">
+    <div class="title"><div><h1 id="name"></h1><p id="sub"></p></div><div class="sum"><b id="total"></b><span id="budget"></span></div></div>
+    <div class="view">
+      <div id="scene"></div>
+      <div id="noscene" hidden>На этом устройстве 3D-вид недоступен. Ниже есть схема с размерами.</div>
+      <div class="turn"><button type="button" id="left" aria-label="Повернуть влево">←</button><button type="button" id="right" aria-label="Повернуть вправо">→</button></div>
+    </div>
+    <div class="set">
+      <fieldset><legend>Фасад</legend><div id="facades"></div></fieldset>
+      <fieldset><legend>Комплектация</legend><div id="kits"></div></fieldset>
+      <fieldset><legend>Посудомойка</legend><div id="dws"></div></fieldset>
+      <fieldset><legend>Дополнительно</legend><div id="more"></div></fieldset>
+    </div>
+    <p id="fail" role="alert" hidden></p>
+    <h2>Схема с размерами</h2>
+    <div id="scheme"></div>
+    <h2>Состав и цена</h2>
+    <table><thead><tr><th>Модуль</th><th>Штук</th><th>Цена</th><th>Сумма</th></tr></thead><tbody id="lines"></tbody><tfoot id="foot"></tfoot></table>
+    <p class="note">Цена предварительная, без техники, мойки, доставки и сборки. Точную цену подтверждает дизайнер после замера.</p>
+    <p class="note">Номер проекта: <code id="code"></code> <button type="button" id="copy">Скопировать ссылку</button> <a id="back" href="./">Открыть пример диалога</a></p>
+  </section>
+</main>
+<section id="connect">
+  <h2>Как подключить к Алисе</h2>
+  <ol>
+    <li>Откройте <a href="https://alice.yandex.ru">alice.yandex.ru</a> с подпиской «Алиса Плюс» и включите режим «Действуй!».</li>
+    <li>В разделе «Плагины» нажмите «+» и заполните поля ниже. Тип подключения: Streamable HTTP, без авторизации.</li>
+    <li>Начните новый чат и напишите: «Планировка 2Б, светлая кухня, посудомойка 60, бюджет 350 тысяч».</li>
+  </ol>
+  <dl id="fields"></dl>
+</section>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
