@@ -163,6 +163,9 @@ function lowerRows(s, site) {
     if (site.vent && site.vent[0] !== hobWall) score += 5000;
     for (const w of walls) {
       const tall = s.fridge && tallWall === w ? must.fridge : null;
+      const at = s[w] - 600;
+      // Пенал выше подоконника, поэтому на участок с окном его ставить нельзя.
+      if (tall && site.window?.[0] === w && at < site.window[2] && s[w] > site.window[1]) { ok = false; break; }
       const rest = len[w] - sum(need[w], m => m.w) - (tall?.w || 0);
       const fill = rest >= 0 && bestFill(rest, s.variant);
       if (!fill) { ok = false; break; }

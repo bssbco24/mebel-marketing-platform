@@ -27,6 +27,8 @@ function check(p) {
     }
     const hob = p.lower[w].find(m => m.kind === 'hob'), hood = p.upper[w].find(m => m.kind === 'hood');
     if (hood) assert.equal(hood.x, hob.x, `${p.code}: вытяжка над плитой`);
+    const tall = p.lower[w].find(m => m.kind === 'fridge');
+    if (win && tall) assert.ok(tall.x + 600 <= win[1] || tall.x >= win[2], `${p.code}: пенал не закрывает окно`);
     if (win && hob) assert.ok(hob.x + 600 <= win[1] || hob.x >= win[2], `${p.code}: плита не под окном`);
   }
   assert.equal(p.total, p.lines.reduce((s, l) => s + l.price * l.n, 0) + p.top);
@@ -36,7 +38,9 @@ function check(p) {
 test('все планировки и свои размеры собираются без наложений', () => {
   let n = 0;
   for (const facade of Object.keys(k.FACADES)) for (const dw of [0, 45, 60]) for (const variant of [1, 2, 3]) for (const uppers of [true, false]) {
-    for (const layout of Object.keys(k.LAYOUTS)) { check(k.build({ layout, facade, dw, variant, uppers })); n++; }
+    for (const layout of Object.keys(k.LAYOUTS)) for (const fridge of [undefined, true, false]) {
+      try { check(k.build({ layout, facade, dw, variant, uppers, fridge })); n++; } catch (e) { if (!(e instanceof k.KitchenError) || fridge === undefined) throw e; }
+    }
     for (const [a, b] of [[2437, 0], [3150, 0], [4500, 0], [2999, 2111], [4500, 4500]]) for (const fridge of [true, false]) {
       try { check(k.build({ a, b, facade, dw, variant, uppers, fridge })); n++; } catch (e) { if (!(e instanceof k.KitchenError)) throw e; }
     }
