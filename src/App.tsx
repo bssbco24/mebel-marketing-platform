@@ -34,13 +34,13 @@ function Login({ onLogin, theme, setTheme }: { onLogin: (u: User) => void; theme
           <p className="muted">8 направлений маркетинга, 23 ИИ-агента, самообучение, база знаний и отчёты в одном кабинете.</p>
           <div className="note" style={{ marginTop: 18 }}>Демо-версия: данные вымышленные, внешние сервисы не подключены. Вход для показа: <b>Админ</b>, пароль <b>12345678</b></div>
         </div>
-        <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); const ok = ['админ', 'admin'].includes(login.trim().toLowerCase()) && pass === '12345678'; setErr(!ok); if (ok) onLogin(ADMIN); }}>
+        <form className="card" style={{ padding: 24 }} onSubmit={(e) => { e.preventDefault(); const ok = pass.replace(/\s/g, '') === '12345678'; setErr(!ok); if (ok) onLogin(ADMIN); }}>
           <h2 style={{ marginBottom: 14 }}>Вход в личный кабинет</h2>
           <label className="muted" style={{ display: 'block', margin: '0 0 6px' }}>Логин</label>
-          <input className="input" value={login} onChange={(e) => setLogin(e.target.value)} />
+          <input className="input" autoCapitalize="none" autoCorrect="off" autoComplete="username" value={login} onChange={(e) => setLogin(e.target.value)} />
           <label className="muted" style={{ display: 'block', margin: '12px 0 6px' }}>Пароль</label>
-          <input className="input" type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
-          {err && <div className="down" style={{ fontSize: 12.5, marginTop: 6 }}>Неверный логин или пароль. В демо: Админ / 12345678</div>}
+          <input className="input" type="password" inputMode="numeric" autoComplete="current-password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} />
+          {err && <div className="down" style={{ fontSize: 12.5, marginTop: 6 }}>Неверный пароль. В демо пароль: 12345678</div>}
           <button className="btn primary" style={{ width: '100%', marginTop: 14, padding: 12 }} type="submit">Войти</button>
         </form>
       </div>
